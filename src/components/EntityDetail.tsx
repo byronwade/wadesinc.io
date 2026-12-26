@@ -2,10 +2,6 @@ import { AppLink as Link } from "@/components/AppLink";
 import { paperPath, papersForDomain } from "@/lib/papers";
 import type { PaperDomain } from "@/lib/papers/types";
 import type { Entity } from "@/lib/entities";
-import {
-  SpotIllustration,
-  spotForEntity,
-} from "@/components/illustrations/SpotIllustration";
 
 function domainForEntity(entity: Entity): PaperDomain | null {
   switch (entity.slug) {
@@ -24,26 +20,27 @@ type EntityDetailProps = {
   entity: Entity;
   backHref: string;
   backLabel: string;
+  crumbLabel: string;
 };
 
 export function EntityDetail({
   entity,
   backHref,
   backLabel,
+  crumbLabel,
 }: EntityDetailProps) {
   const domain = domainForEntity(entity);
   const relatedPapers = domain ? papersForDomain(domain) : [];
-  const spot = spotForEntity(entity.slug);
 
   return (
     <article className="detail">
-      <div className="measure detail-sheet">
-        {spot ? (
-          <div className="detail-art">
-            <SpotIllustration id={spot} />
-          </div>
-        ) : null}
-        <h1>{entity.name}</h1>
+      <div className="measure">
+        <p className="paper-crumb">
+          <Link href={backHref}>{crumbLabel}</Link>
+          <span aria-hidden="true"> / </span>
+          <span>{entity.name}</span>
+        </p>
+        <h1 className="page-title">{entity.name}</h1>
         <p className="detail-role caption">{entity.kicker}</p>
         <p className="detail-status">{entity.status}</p>
         <p className="lede">{entity.summary}</p>

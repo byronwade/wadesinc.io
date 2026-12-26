@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { EntityList } from "@/components/EntityList";
-import { LeaksCard } from "@/components/illustrations/LeaksCard";
+import { RelatedChannel } from "@/components/RelatedChannel";
 import { operating } from "@/lib/entities";
 
 export const Route = createFileRoute("/operating/")({
@@ -21,21 +21,28 @@ function OperatingPage() {
   return (
     <>
       <section className="hero">
-        <div className="page-inner">
-          <h1 className="page-title">Operating businesses</h1>
-          <p className="lede">
-            Wade&apos;s Plumbing &amp; Septic is the trade name of Wade&apos;s
-            Inc. Thorbis is field-service operating software founded by Byron
-            Wade from inside the trade.
-          </p>
+        <div className="page-inner split">
+          <div className="rail">
+            <p className="rail-index">Index</p>
+            <p className="rail-label">Operating</p>
+          </div>
+          <div>
+            <h1 className="page-title">Operating businesses</h1>
+            <p className="lede">
+              Wade&apos;s Plumbing &amp; Septic is the trade name of Wade&apos;s
+              Inc. Thorbis is field-service operating software founded by Byron
+              Wade from inside the trade.
+            </p>
+          </div>
         </div>
       </section>
 
-      <section className="section">
-        <div className="page-inner">
-          <EntityList entities={operating} />
-          <div className="illu-card-grid illu-card-grid-follow">
-            <LeaksCard />
+      <section className="section section-flush">
+        <div className="page-inner split">
+          <div className="rail" aria-hidden="true" />
+          <div>
+            <EntityList entities={operating} />
+            <RelatedChannel />
           </div>
         </div>
       </section>

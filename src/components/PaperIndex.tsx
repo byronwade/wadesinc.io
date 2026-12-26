@@ -2,7 +2,6 @@
 
 import { AppLink as Link } from "@/components/AppLink";
 import { useMemo, useState } from "react";
-import { SpotIllustration, spotForPaper } from "@/components/illustrations/SpotIllustration";
 import { paperDomains, paperPath, papers, paperStatuses } from "@/lib/papers";
 import type { PaperDomain, PaperStatus } from "@/lib/papers/types";
 
@@ -55,38 +54,23 @@ export function PaperIndex() {
           </button>
         </div>
       ) : (
-        <div className="illu-card-grid">
-          {visible.map((paper) => {
-            const spot = spotForPaper(paper.slug);
-            return (
-              <article className="sheet illu-card" key={paper.slug}>
-                {spot ? (
-                  <div className="illu-card-art">
-                    <SpotIllustration id={spot} />
-                  </div>
-                ) : null}
-                <div className="illu-card-body">
-                  <p className="paper-id">{paper.id}</p>
-                  <Link className="entity-name" href={paperPath(paper)}>
-                    {paper.title}
-                  </Link>
-                  <p className="entity-summary">{paper.summary}</p>
-                  <div className="paper-meta illu-card-meta">
-                    <span>{paper.status}</span>
-                    <span>{paper.recordDateLabel}</span>
-                    <span>{paper.domain}</span>
-                  </div>
-                  <div className="inline-links">
-                    {paper.links.map((link) => (
-                      <a key={link.href} href={link.href} rel="noreferrer">
-                        {link.label}
-                      </a>
-                    ))}
-                  </div>
-                </div>
-              </article>
-            );
-          })}
+        <div className="ledger">
+          {visible.map((paper) => (
+            <article className="ledger-row" key={paper.slug}>
+              <div className="ledger-main">
+                <p className="paper-id">{paper.id}</p>
+                <Link className="ledger-title" href={paperPath(paper)}>
+                  {paper.title}
+                </Link>
+                <p className="ledger-summary">{paper.summary}</p>
+              </div>
+              <div className="ledger-aside">
+                <span>{paper.status}</span>
+                <span>{paper.recordDateLabel}</span>
+                <span>{paper.domain}</span>
+              </div>
+            </article>
+          ))}
         </div>
       )}
     </div>

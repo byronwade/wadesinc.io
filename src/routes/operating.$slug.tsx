@@ -32,6 +32,7 @@ function OperatingDetailPage() {
       entity={entity}
       backHref="/operating"
       backLabel="Back to operating"
+      crumbLabel="Operating"
     />
   );
 }

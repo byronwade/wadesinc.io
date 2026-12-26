@@ -2,10 +2,6 @@
 
 import { AppLink as Link } from "@/components/AppLink";
 import type { MouseEvent } from "react";
-import {
-  SpotIllustration,
-  spotForEntity,
-} from "@/components/illustrations/SpotIllustration";
 import { entityPath, type Entity } from "@/lib/entities";
 
 type EntityListProps = {
@@ -19,21 +15,15 @@ function stopToggle(event: MouseEvent<HTMLAnchorElement>) {
 
 export function EntityList({ entities, expandable = false }: EntityListProps) {
   return (
-    <div className="illu-card-grid">
-      {entities.map((entity) => {
-        const spot = spotForEntity(entity.slug);
-        return expandable ? (
-          <details className="sheet illu-card entity" key={entity.slug}>
+    <div className="ledger">
+      {entities.map((entity) =>
+        expandable ? (
+          <details className="entity" key={entity.slug}>
             <summary>
-              {spot ? (
-                <div className="illu-card-art">
-                  <SpotIllustration id={spot} />
-                </div>
-              ) : null}
-              <div className="illu-card-body">
-                <div className="entity-name">{entity.name}</div>
-                <div className="entity-role">{entity.kicker}</div>
-                <p className="entity-summary">{entity.summary}</p>
+              <div className="ledger-main">
+                <p className="ledger-kicker">{entity.kicker}</p>
+                <span className="ledger-title">{entity.name}</span>
+                <p className="ledger-summary">{entity.summary}</p>
                 <div className="inline-links">
                   {entity.links.map((link) => (
                     <a
@@ -46,10 +36,10 @@ export function EntityList({ entities, expandable = false }: EntityListProps) {
                     </a>
                   ))}
                 </div>
-                <div className="entity-status">
-                  {entity.status}
-                  <span className="inspector-cue" />
-                </div>
+              </div>
+              <div className="ledger-aside">
+                <span>{entity.status}</span>
+                <span className="inspector-cue" />
               </div>
             </summary>
             <div className="inspector">
@@ -75,18 +65,13 @@ export function EntityList({ entities, expandable = false }: EntityListProps) {
             </div>
           </details>
         ) : (
-          <article className="sheet illu-card entity" key={entity.slug}>
-            {spot ? (
-              <div className="illu-card-art">
-                <SpotIllustration id={spot} />
-              </div>
-            ) : null}
-            <div className="illu-card-body">
-              <Link className="entity-name" href={entityPath(entity)}>
+          <article className="ledger-row" key={entity.slug}>
+            <div className="ledger-main">
+              <p className="ledger-kicker">{entity.kicker}</p>
+              <Link className="ledger-title" href={entityPath(entity)}>
                 {entity.name}
               </Link>
-              <div className="entity-role">{entity.kicker}</div>
-              <p className="entity-summary">{entity.summary}</p>
+              <p className="ledger-summary">{entity.summary}</p>
               <div className="inline-links">
                 {entity.links.map((link) => (
                   <a key={link.href} href={link.href} rel="noreferrer">
@@ -94,11 +79,13 @@ export function EntityList({ entities, expandable = false }: EntityListProps) {
                   </a>
                 ))}
               </div>
-              <div className="entity-status">{entity.status}</div>
+            </div>
+            <div className="ledger-aside">
+              <span>{entity.status}</span>
             </div>
           </article>
-        );
-      })}
+        ),
+      )}
     </div>
   );
 }

@@ -32,6 +32,7 @@ function ResearchDetailPage() {
       entity={entity}
       backHref="/research"
       backLabel="Back to research"
+      crumbLabel="Research"
     />
   );
 }

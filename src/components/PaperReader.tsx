@@ -4,10 +4,7 @@ import { AppLink as Link } from "@/components/AppLink";
 import { useState } from "react";
 import { CitationBlock } from "@/components/CitationBlock";
 import { PaperDiagram } from "@/components/diagrams/PaperDiagram";
-import {
-  SpotIllustration,
-  spotForPaper,
-} from "@/components/illustrations/SpotIllustration";
+import { papers, paperPath } from "@/lib/papers";
 import type { Paper, PaperBlock } from "@/lib/papers/types";
 
 type PaperReaderProps = {
@@ -16,46 +13,54 @@ type PaperReaderProps = {
 
 export function PaperReader({ paper }: PaperReaderProps) {
   const [reading, setReading] = useState(false);
-  const mastheadSpot = spotForPaper(paper.slug);
+  const index = papers.findIndex((item) => item.slug === paper.slug);
+  const previous = index > 0 ? papers[index - 1] : null;
+  const next = index >= 0 && index < papers.length - 1 ? papers[index + 1] : null;
 
   return (
     <article className={reading ? "paper-page is-reading" : "paper-page"}>
       <div className="paper-toolbar">
-        <button
-          type="button"
-          className="quiet"
-          aria-pressed={reading}
-          onClick={() => setReading((value) => !value)}
-        >
-          {reading ? "Exit reading mode" : "Reading mode"}
-        </button>
-        <button type="button" className="quiet" onClick={() => window.print()}>
-          Print
-        </button>
+        <p className="paper-crumb">
+          <Link href="/papers">Papers</Link>
+          <span aria-hidden="true">/</span>
+          <span>{paper.id}</span>
+        </p>
+        <div className="inline-links toolbar-actions">
+          <button
+            type="button"
+            className="quiet"
+            aria-pressed={reading}
+            onClick={() => setReading((value) => !value)}
+          >
+            {reading ? "Exit reading mode" : "Reading mode"}
+          </button>
+          <button type="button" className="quiet" onClick={() => window.print()}>
+            Print
+          </button>
+        </div>
       </div>
 
       <div className="paper-shell">
         <nav className="paper-toc" aria-label="Paper contents">
-          <p className="caption">Contents</p>
+          <p className="rail-index">Contents</p>
           <ol>
-            {paper.sections.map((section) => (
+            {paper.sections.map((section, sectionIndex) => (
               <li key={section.id}>
-                <a href={`#${section.id}`}>{section.title}</a>
+                <a href={`#${section.id}`}>
+                  {String(sectionIndex + 1).padStart(2, "0")} {section.title}
+                </a>
               </li>
             ))}
             <li>
-              <a href="#citation">Citation</a>
+              <a href="#citation">
+                {String(paper.sections.length + 1).padStart(2, "0")} Citation
+              </a>
             </li>
           </ol>
         </nav>
 
-        <div className="paper-body sheet">
+        <div className="paper-body">
           <header className="paper-masthead">
-            {mastheadSpot ? (
-              <div className="paper-masthead-art">
-                <SpotIllustration id={mastheadSpot} />
-              </div>
-            ) : null}
             <p className="paper-id">{paper.id}</p>
             <h1>{paper.title}</h1>
             <p className="paper-status">{paper.status}</p>
@@ -74,6 +79,10 @@ export function PaperReader({ paper }: PaperReaderProps) {
                   <dd>{paper.license}</dd>
                 </div>
               ) : null}
+              <div>
+                <dt>Domain</dt>
+                <dd>{paper.domain}</dd>
+              </div>
             </dl>
             <p className="note">{paper.affiliationNote}</p>
             <div className="inline-links">
@@ -90,9 +99,9 @@ export function PaperReader({ paper }: PaperReaderProps) {
               <h2>
                 <a href={`#${section.id}`}>{section.title}</a>
               </h2>
-              {section.blocks.map((block, index) => (
+              {section.blocks.map((block, blockIndex) => (
                 <PaperBlockView
-                  key={`${section.id}-${index}`}
+                  key={`${section.id}-${blockIndex}`}
                   block={block}
                 />
               ))}
@@ -109,9 +118,28 @@ export function PaperReader({ paper }: PaperReaderProps) {
             />
           </section>
 
+          <nav className="paper-pager" aria-label="Adjacent papers">
+            {previous ? (
+              <Link href={paperPath(previous)}>
+                <span className="caption">Previous</span>
+                <strong>{previous.shortTitle}</strong>
+              </Link>
+            ) : (
+              <span />
+            )}
+            {next ? (
+              <Link className="paper-pager-next" href={paperPath(next)}>
+                <span className="caption">Next</span>
+                <strong>{next.shortTitle}</strong>
+              </Link>
+            ) : (
+              <span />
+            )}
+          </nav>
+
           <p className="note">
             <Link className="text-link" href="/papers">
-              Back to papers
+              Back to the papers index
             </Link>
           </p>
         </div>
@@ -158,8 +186,8 @@ function PaperBlockView({ block }: { block: PaperBlock }) {
               <tbody>
                 {block.table.rows.map((row) => (
                   <tr key={row.join("|")}>
-                    {row.map((cell, index) => (
-                      <td key={`${cell}-${index}`}>{cell}</td>
+                    {row.map((cell, cellIndex) => (
+                      <td key={`${cell}-${cellIndex}`}>{cell}</td>
                     ))}
                   </tr>
                 ))}
