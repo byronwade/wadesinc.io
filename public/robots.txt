@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://wadesinc.io/sitemap.xml
