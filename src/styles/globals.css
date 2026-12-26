@@ -11,6 +11,7 @@
   --muted: #6e6d68;
   --accent: oklch(61% 0.17 264.4);
   --accent-hover: oklch(68% 0.15 264.4);
+  --accent-line: color-mix(in oklch, var(--accent) 42%, transparent);
   --rim: rgba(247, 244, 238, 0.09);
   --rim-hover: rgba(247, 244, 238, 0.18);
   --ink: #0a0a0a;
@@ -58,7 +59,8 @@ body {
 }
 
 ::selection {
-  background: rgba(247, 244, 238, 0.16);
+  background: color-mix(in oklch, var(--accent) 32%, transparent);
+  color: var(--fg);
 }
 
 a {
@@ -102,6 +104,7 @@ summary:focus-visible {
   z-index: 20;
   background: var(--canvas);
   border-bottom: 1px solid var(--rim);
+  box-shadow: inset 0 1px 0 var(--accent);
   padding-top: env(safe-area-inset-top);
 }
 
@@ -121,11 +124,22 @@ summary:focus-visible {
 }
 
 .wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   color: var(--fg);
   font-size: 13px;
   font-weight: 500;
   letter-spacing: -0.02em;
   text-decoration: none;
+  flex: none;
+}
+
+.wordmark::before {
+  content: "";
+  width: 14px;
+  height: 1.5px;
+  background: var(--accent);
   flex: none;
 }
 
@@ -199,7 +213,7 @@ summary:focus-visible {
 
 .rail-index {
   margin: 0 0 10px;
-  color: var(--muted);
+  color: var(--accent);
   font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.08em;
@@ -327,8 +341,23 @@ h3 {
 }
 
 .hero-actions .text-link {
-  color: var(--lede);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--fg);
   font-size: 14px;
+  border-bottom-color: var(--accent);
+}
+
+.hero-actions .text-link::after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  margin-top: 1px;
+  border-top: 1px solid var(--accent);
+  border-right: 1px solid var(--accent);
+  transform: rotate(45deg);
+  flex: none;
 }
 
 .inline-links {
@@ -381,13 +410,26 @@ h3 {
   border-bottom: 1px solid transparent;
 }
 
+.text-link {
+  border-bottom-color: var(--accent-line);
+}
+
 @media (hover: hover) and (pointer: fine) {
   .inline-links a:hover,
-  .text-link:hover,
   .entity-name:hover,
   .ledger-title:hover {
     color: var(--fg);
     border-bottom-color: var(--rim-hover);
+  }
+
+  .text-link:hover,
+  .hero-actions .text-link:hover {
+    color: var(--accent-hover);
+    border-bottom-color: var(--accent-hover);
+  }
+
+  .hero-actions .text-link:hover::after {
+    border-color: var(--accent-hover);
   }
 }
 
@@ -426,11 +468,13 @@ h3 {
 }
 
 .ledger-row {
+  position: relative;
   text-decoration: none;
   color: inherit;
 }
 
 .entity summary {
+  position: relative;
   cursor: pointer;
   list-style: none;
   padding: 28px 0;
@@ -504,10 +548,23 @@ h3 {
 
 .paper-id {
   margin: 0 0 10px;
-  color: var(--muted);
+  color: var(--accent);
   font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.06em;
+}
+
+.paper-id-inline {
+  margin: 0;
+}
+
+.paper-masthead .paper-id::after {
+  content: "";
+  display: block;
+  width: 28px;
+  height: 1px;
+  background: var(--accent);
+  margin-top: 16px;
 }
 
 .inspector-cue {
@@ -800,6 +857,8 @@ h3 {
   position: sticky;
   top: calc(var(--header) + 28px);
   min-width: 0;
+  border-left: 1px solid var(--rim);
+  padding-left: 18px;
 }
 
 .paper-toc ol {
@@ -811,6 +870,7 @@ h3 {
 }
 
 .paper-toc a {
+  position: relative;
   display: block;
   color: var(--muted);
   font-size: 13px;
@@ -819,6 +879,27 @@ h3 {
   text-decoration: none;
   padding-left: 1.8em;
   text-indent: -1.8em;
+}
+
+.paper-toc .toc-num {
+  color: var(--accent);
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+
+.paper-toc a.is-current {
+  color: var(--fg);
+}
+
+.paper-toc a.is-current::before {
+  content: "";
+  position: absolute;
+  left: -18px;
+  top: 0.15em;
+  bottom: 0.15em;
+  width: 1px;
+  background: var(--accent);
 }
 
 .paper-body {
@@ -1128,6 +1209,27 @@ h3 {
   .paper-pager a:hover strong {
     color: var(--fg);
   }
+
+  .ledger-row:hover,
+  .entity summary:hover {
+    border-bottom-color: var(--accent-line);
+  }
+
+  .ledger-row:hover::before,
+  .entity summary:hover::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 28px;
+    bottom: 28px;
+    width: 1px;
+    background: var(--accent);
+  }
+
+  .ledger-row:hover .paper-id,
+  .entity summary:hover .inspector-cue {
+    color: var(--accent-hover);
+  }
 }
 
 .bar-chart,
@@ -1362,6 +1464,7 @@ h3 {
     position: static;
     padding-top: 0;
     margin-bottom: 28px;
+    margin-left: 0;
   }
 
   .hero,
