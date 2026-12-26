@@ -1,11 +1,69 @@
 "use client";
 
 import { AppLink as Link } from "@/components/AppLink";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { CitationBlock } from "@/components/CitationBlock";
 import { PaperDiagram } from "@/components/diagrams/PaperDiagram";
 import { papers, paperPath } from "@/lib/papers";
 import type { Paper, PaperBlock } from "@/lib/papers/types";
+
+function useActiveHeading(ids: string[]) {
+  const [activeId, setActiveId] = useState(ids[0] ?? "");
+  const key = ids.join("|");
+
+  useEffect(() => {
+    const list = key.split("|").filter(Boolean);
+    if (list.length === 0) {
+      return;
+    }
+
+    const hash = window.location.hash.slice(1);
+    if (hash && list.includes(hash)) {
+      setActiveId(hash);
+    }
+
+    const elements = list
+      .map((id) => document.getElementById(id))
+      .filter((node): node is HTMLElement => node !== null);
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort(
+            (left, right) =>
+              left.boundingClientRect.top - right.boundingClientRect.top,
+          );
+        if (visible[0]?.target.id) {
+          setActiveId(visible[0].target.id);
+        }
+      },
+      {
+        rootMargin: "-20% 0px -70% 0px",
+        threshold: [0, 0.25, 1],
+      },
+    );
+
+    for (const element of elements) {
+      observer.observe(element);
+    }
+
+    const onHashChange = () => {
+      const next = window.location.hash.slice(1);
+      if (next && list.includes(next)) {
+        setActiveId(next);
+      }
+    };
+    window.addEventListener("hashchange", onHashChange);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("hashchange", onHashChange);
+    };
+  }, [key]);
+
+  return activeId;
+}
 
 type PaperReaderProps = {
   paper: Paper;
@@ -16,6 +74,11 @@ export function PaperReader({ paper }: PaperReaderProps) {
   const index = papers.findIndex((item) => item.slug === paper.slug);
   const previous = index > 0 ? papers[index - 1] : null;
   const next = index >= 0 && index < papers.length - 1 ? papers[index + 1] : null;
+  const headingIds = useMemo(
+    () => [...paper.sections.map((section) => section.id), "citation"],
+    [paper],
+  );
+  const activeHeading = useActiveHeading(headingIds);
 
   return (
     <article className={reading ? "paper-page is-reading" : "paper-page"}>
@@ -23,7 +86,7 @@ export function PaperReader({ paper }: PaperReaderProps) {
         <p className="paper-crumb">
           <Link href="/papers">Papers</Link>
           <span aria-hidden="true">/</span>
-          <span>{paper.id}</span>
+          <span className="paper-id paper-id-inline">{paper.id}</span>
         </p>
         <div className="inline-links toolbar-actions">
           <button
@@ -46,14 +109,36 @@ export function PaperReader({ paper }: PaperReaderProps) {
           <ol>
             {paper.sections.map((section, sectionIndex) => (
               <li key={section.id}>
-                <a href={`#${section.id}`}>
-                  {String(sectionIndex + 1).padStart(2, "0")} {section.title}
+                <a
+                  href={`#${section.id}`}
+                  className={
+                    activeHeading === section.id ? "is-current" : undefined
+                  }
+                  aria-current={
+                    activeHeading === section.id ? "location" : undefined
+                  }
+                >
+                  <span className="toc-num">
+                    {String(sectionIndex + 1).padStart(2, "0")}
+                  </span>{" "}
+                  {section.title}
                 </a>
               </li>
             ))}
             <li>
-              <a href="#citation">
-                {String(paper.sections.length + 1).padStart(2, "0")} Citation
+              <a
+                href="#citation"
+                className={
+                  activeHeading === "citation" ? "is-current" : undefined
+                }
+                aria-current={
+                  activeHeading === "citation" ? "location" : undefined
+                }
+              >
+                <span className="toc-num">
+                  {String(paper.sections.length + 1).padStart(2, "0")}
+                </span>{" "}
+                Citation
               </a>
             </li>
           </ol>
