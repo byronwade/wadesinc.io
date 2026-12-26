@@ -1,5 +1,5 @@
 export const letter = {
-  title: "W is for Wade's",
+  title: "From the owner",
   dateLabel: "December 2026",
   paragraphs: [
     "I work in the field. A plumbing or septic job shows you the real condition of a house: the pipe that was patched twice, the tank nobody wants to open, the shop that still runs the day on a whiteboard and a group text.",
